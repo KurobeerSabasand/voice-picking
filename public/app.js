@@ -129,6 +129,11 @@ function verifyBarcode(barcode) {
 
 async function startBarcodeScan() {
   const html5QrCode = new Html5Qrcode("reader");
+  const formatsToSupport = [
+    Html5QrcodeSupportedFormats.EAN_13,
+    Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.CODE_128,
+  ];
   await html5QrCode.start(
     {
       facingMode: "environment",
@@ -136,11 +141,18 @@ async function startBarcodeScan() {
     {
       fps: 10,
       qrbox: 250,
+      formatsToSupport,
     },
     (decodedText) => {
-      document.getElementById("scan-result").textContent = decodedText;
+      console.log("読み取り成功:", decodedText);
+      document.getElementById("scan-result").textContent =
+        `読取結果:${decodedText}`;
       verifyBarcode(decodedText);
       html5QrCode.stop();
+    },
+    (errorMessage) => {
+      // 毎フレーム呼ばれるため通常は何もしない
+      // cosole.log(errorMessage);
     },
   );
 }
