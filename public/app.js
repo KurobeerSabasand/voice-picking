@@ -140,7 +140,6 @@ async function startBarcodeScan() {
     },
     {
       fps: 10,
-      qrbox: 250,
       formatsToSupport,
     },
     (decodedText) => {
