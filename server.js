@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import { getPicks, savePicks } from "./db.js";
+import { getNextPick, completePick, getPickById } from "./db.js";
 
 const app = express();
 
@@ -9,37 +9,30 @@ app.use(express.json());
 app.use(express.static("public"));
 
 app.get("/api/picks/next", (req, res) => {
-  const picks = getPicks();
-  const nextPick = picks.find((p) => p.status === "waiting");
-  res.json(nextPick || null);
+  const nextPick = getNextPick();
+  if (!nextPick) {
+    return res.json(null);
+  }
+  res.json(nextPick);
 });
 
 app.post("/api/picks/:id/complete", (req, res) => {
   const id = Number(req.params.id);
-  const picks = getPicks();
-  const target = picks.find((p) => p.id === id);
-  if (!target) {
-    return res.status(404).json({
-      message: "not found",
-    });
-  }
-  target.status = "completed";
-  savePicks(picks);
+  const result = completePick(id);
   res.json({
-    success: true,
+    success: result.changes > 0,
   });
 });
 
 app.post("/api/check-location", (req, res) => {
   const { id, checkDigit } = req.body;
-  const picks = getPicks();
-  const pick = picks.find((p) => p.id === id);
+  const pick = getPickById(id);
   if (!pick) {
     return res.status(404).json({
       success: false,
     });
   }
-  const valid = pick.checkDigit === checkDigit;
+  const valid = pick.check_digit === checkDigit;
   res.json({
     success: valid,
   });

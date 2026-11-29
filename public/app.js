@@ -139,7 +139,11 @@ async function startBarcodeScan() {
       facingMode: "environment",
     },
     {
-      fps: 10,
+      fps: 15,
+      qrbox: {
+        width: 350,
+        height: 180,
+      },
       formatsToSupport,
     },
     (decodedText) => {
