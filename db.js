@@ -76,3 +76,11 @@ export function getPickById(id) {
     `);
   return stmt.get(id);
 }
+
+export function resetPickTasks() {
+  const stmt = db.prepare(`
+    UPDATE pick_tasks
+    SET status = 'waiting'
+    `);
+  return stmt.run();
+}

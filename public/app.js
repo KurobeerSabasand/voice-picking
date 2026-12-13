@@ -1,8 +1,40 @@
 let currentPick = null;
 let locationChecked = false;
 let productChecked = false;
+
+async function login() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) {
+    alert("ログイン失敗");
+    return;
+  }
+  const data = await res.json();
+  localStorage.setItem("token", data.token);
+  alert("ログイン成功");
+  loadNextPick();
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  alert("ログアウトしました");
+  location.reload();
+}
+
 async function loadNextPick() {
-  const res = await fetch("/api/picks/next");
+  const token = localStorage.getItem("token");
+  const res = await fetch("/api/picks/next", {
+    headers: { Authorization: "Bearer " + token },
+  });
+  if (!res.ok) {
+    card.innerHTML = "<h2>ログインしてください</h2>";
+    return;
+  }
   currentPick = await res.json();
   const card = document.getElementById("pick-card");
   if (!currentPick) {
@@ -174,4 +206,10 @@ document
 document
   .getElementById("start-scan-btn")
   .addEventListener("click", startBarcodeScan);
-loadNextPick();
+document.getElementById("login-btn").addEventListener("click", login);
+document.getElementById("logout-btn").addEventListener("click", logout);
+
+const token = localStorage.getItem("token");
+if (token) {
+  loadNextPick();
+}
