@@ -11,7 +11,7 @@ import jwt from "jsonwebtoken";
 const app = express();
 const JWT_SECRET = "my-secret-key";
 
-app.use(cors());
+app.use(cors({ origin: "voice-picking-frontend.vercel.app" }));
 app.use(express.json());
 app.use(express.static("public"));
 
